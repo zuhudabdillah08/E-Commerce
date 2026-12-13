@@ -1,32 +1,50 @@
 @extends('layouts.app')
-@section('title', 'Daftar Produk')
-@section('heading', 'Daftar Produk')
+
 @section('content')
-<div class="card">
-    <div class="bar"><p>Data produk dan kategori.</p><a class="btn" href="{{ route('products.create') }}">Tambah Produk</a></div>
-    <table>
-        <thead><tr><th>No</th><th>Nama</th><th>Deskripsi</th><th>Harga</th><th>Kategori</th><th>Aksi</th></tr></thead>
-        <tbody>
-        @forelse($products as $product)
+<h1>Daftar Produk</h1>
+
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
+<a href="{{ route('products.create') }}" class="btn btn-primary mb-3">Tambah Produk</a>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Kategori</th>
+            <th>Nama Produk</th>
+            <th>Harga</th>
+            <th>Deskripsi</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse ($products as $product)
             <tr>
                 <td>{{ $loop->iteration }}</td>
+                <td>{{ $product->category->name ?? '-' }}</td>
                 <td>{{ $product->name }}</td>
-                <td>{{ $product->description ?: '-' }}</td>
-                <td>Rp {{ number_format((float)$product->price, 2, ',', '.') }}</td>
-                <td>{{ $product->category?->name ?? '-' }}</td>
-                <td><div class="actions">
-                    <a class="btn secondary small" href="{{ route('products.show', $product) }}">Lihat</a>
-                    <a class="btn small" href="{{ route('products.edit', $product) }}">Edit</a>
-                    <form action="{{ route('products.destroy', $product) }}" method="POST" onsubmit="return confirm('Hapus produk ini?')">
-                        @csrf @method('DELETE')
-                        <button class="danger small" type="submit">Hapus</button>
+                <td>Rp {{ number_format($product->price, 0, ',', '.') }}</td>
+                <td>{{ $product->description ?? '-' }}</td>
+                <td>
+                    <a href="{{ route('products.edit', $product->id) }}" class="btn btn-warning btn-sm me-1">Edit</a>
+                    <form action="{{ route('products.destroy', $product->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Yakin ingin menghapus produk ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm me-1">Hapus</button>
                     </form>
-                </div></td>
+                </td>
             </tr>
         @empty
-            <tr><td colspan="6" class="muted">Belum ada produk.</td></tr>
+            <tr>
+                <td colspan="6" class="text-center">Data produk tidak tersedia.</td>
+            </tr>
         @endforelse
-        </tbody>
-    </table>
-</div>
+    </tbody>
+</table>
 @endsection

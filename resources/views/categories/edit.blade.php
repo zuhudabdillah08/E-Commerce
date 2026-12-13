@@ -1,13 +1,25 @@
 @extends('layouts.app')
-@section('title', 'Edit Kategori')
-@section('heading', 'Edit Kategori')
+
 @section('content')
 <div class="card">
-<form method="POST" action="{{ route('categories.update', $category) }}">
-    @csrf @method('PUT')
-    <label for="name">Nama kategori</label>
-    <input id="name" name="name" value="{{ old('name', $category->name) }}" maxlength="255" required>
-    <p class="actions"><button type="submit">Simpan Perubahan</button><a class="btn secondary" href="{{ route('categories.index') }}">Batal</a></p>
-</form>
+    <div class="card-header">Edit Kategori</div>
+    <div class="card-body">
+        <form action="{{ route('categories.update', $category->id) }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Nama Kategori</label>
+                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $category->name) }}">
+
+                @error('name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <button type="submit" class="btn btn-success">Update Kategori</button>
+            <a href="{{ route('categories.index') }}" class="btn btn-secondary">Batal</a>
+        </form>
+    </div>
 </div>
 @endsection

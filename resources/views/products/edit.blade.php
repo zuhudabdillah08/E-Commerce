@@ -1,23 +1,40 @@
 @extends('layouts.app')
-@section('title', 'Edit Produk')
-@section('heading', 'Edit Produk')
+
 @section('content')
 <div class="card">
-<form method="POST" action="{{ route('products.update', $product) }}">
-    @csrf @method('PUT')
-    <label for="name">Nama produk</label>
-    <input id="name" name="name" value="{{ old('name', $product->name) }}" maxlength="255" required>
-    <label for="description">Deskripsi</label>
-    <textarea id="description" name="description">{{ old('description', $product->description) }}</textarea>
-    <label for="price">Harga</label>
-    <input id="price" type="number" step="0.01" min="0" name="price" value="{{ old('price', $product->price) }}" required>
-    <label for="category_id">Kategori</label>
-    <select id="category_id" name="category_id" required>
-        @foreach($categories as $category)
-            <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
-        @endforeach
-    </select>
-    <p class="actions"><button type="submit">Simpan Perubahan</button><a class="btn secondary" href="{{ route('products.index') }}">Batal</a></p>
-</form>
+    <div class="card-header">Edit Produk</div>
+    <div class="card-body">
+        <form action="{{ route('products.update', $product) }}" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="mb-3">
+                <label for="category_id" class="form-label">Kategori Produk</label>
+                <select name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror">
+                    <option value="">-- Pilih Kategori --</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+                @error('category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+                <label for="name" class="form-label">Nama Produk</label>
+                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $product->name) }}">
+                @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+                <label for="price" class="form-label">Harga</label>
+                <input type="number" name="price" id="price" class="form-control @error('price') is-invalid @enderror" value="{{ old('price', $product->price) }}">
+                @error('price')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+                <label for="description" class="form-label">Deskripsi Produk</label>
+                <textarea name="description" id="description" rows="3" class="form-control @error('description') is-invalid @enderror">{{ old('description', $product->description) }}</textarea>
+                @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+            <button type="submit" class="btn btn-primary">Update Produk</button>
+            <a href="{{ route('products.index') }}" class="btn btn-secondary">Batal</a>
+        </form>
+    </div>
 </div>
 @endsection
